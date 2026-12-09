@@ -10,7 +10,7 @@ local player = {
 local spawTimer = 0
 local enemies = {}
 local bullets = {}
-
+local gameOver = false
 local score = 0
 
 local shootColdown = 0
@@ -38,6 +38,18 @@ function spawEnemy()
     table.insert(enemies, { x = x, y = y, size = 22, speed = math.random(75, 130)})
 end
 function love.update(dt)
+
+  if gameOver then
+    if love.keyboard.isDown("t") then
+      love.load()
+      bullets = {}
+      enemies = {}
+      score = 0
+      gameOver = false
+      player.hp = 5
+    end
+    return
+  end
 
   local directionX = 0
   local directionY = 0
@@ -95,6 +107,16 @@ function love.update(dt)
     enemy.x = enemy.x + math.cos(angle) * enemy.speed * dt
     enemy.y = enemy.y + math.sin(angle) * enemy.speed * dt
 
+    local distancePlayer = math.sqrt((player.x - enemy.x)^2 + (player.y - enemy.y)^2)
+
+    if distancePlayer < (player.size + enemy.size) / 2 then
+      player.hp = player.hp - 1
+      table.remove(enemies, i)
+
+      if player.hp <= 0 then
+        gameOver = true
+      end
+    end
   end
 
   for i = #enemies, 1, -1 do
@@ -118,6 +140,13 @@ function love.draw()
   love.graphics.setColor(0.2, 0.6, 2)
   love.graphics.rectangle("fill", player.x - player.size / 2, player.y - player.size / 2, player.size, player.size)
 
+  if gameOver then
+    love.graphics.setColor(1, 0.2, 0.2)
+    love.graphics.printf("game over", 0, 240, 800, "center")
+
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.printf("score: " .. score .. "\nPresss [T]", 0, 290, 800, "center")
+  end
 
   love.graphics.setColor(1, 1, 0.2)
   for _, bullet in ipairs(bullets) do
@@ -131,8 +160,4 @@ function love.draw()
 
   love.graphics.setColor(1, 1, 1)
   love.graphics.print("Score: " .. score)
-end
-
-function love.keypressed(key)
-
 end
