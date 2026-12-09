@@ -1,0 +1,79 @@
+local player = {
+  x = 250,
+  y = 300,
+  speed = 250,
+  vel = 1,
+  size = 22,
+  hp = 5,
+}
+
+local spawTimer = 0
+local enemies = {}
+
+function love.load()
+  love.graphics.setBackgroundColor(0.06, 0.07, 0.10)
+  love.window.setMode(800, 600)
+end
+
+function spawEnemy()
+    local side = math.random(1, 4)
+    local x
+    local y
+
+    if side == 1 then
+      x, y = math.random(0, 800), -40
+    elseif side == 2 then
+      x, y = 800, math.random(0, 600)
+    elseif side == 3 then
+      x,y = math.random(0, 800), 630
+    else
+      x, y = -30, math.random(0, 600)
+    end
+
+    table.insert(enemies, { x = x, y = y, size = 22, speed = math.random(75, 130)})
+end
+function love.update(dt)
+
+  local directionX = 0
+  local directionY = 0
+
+  if love.keyboard.isDown("w") then directionY = directionY - 2 end
+  if love.keyboard.isDown("s") then directionY = directionY + 2 end
+  if love.keyboard.isDown("a") then directionX = directionX - 2 end
+  if love.keyboard.isDown("d") then directionX = directionX + 2 end
+
+  local lenght = math.sqrt(directionX * directionX + directionY * directionY)
+
+  if lenght > 0 then
+    directionX = directionX / lenght
+    directionY = directionY / lenght
+  end
+
+  player.x = player.x + directionX * player.speed * dt
+  player.y = player.y + directionY * player.speed * dt
+
+  player.x = math.max(player.size / 2, math.min(800 - player.size /2, player.x))
+  player.y = math.max(player.size / 2, math.min(600 - player.size /2, player.y))
+
+
+  spawTimer = spawTimer + dt
+  if spawTimer >= 1 then
+    spawEnemy()
+    spawTimer = 0
+  end
+end
+
+function love.draw()
+
+  love.graphics.setColor(0.2, 0.6, 2)
+  love.graphics.rectangle("fill", player.x - player.size / 2, player.y - player.size / 2, player.size, player.size)
+
+  love.graphics.setColor(1, 0.2, 0.25)
+  for _, e in ipairs(enemies) do
+    love.graphics.rectangle("fill", e.x - e.size / 2, e.y - e.size /2, e.size, e.size)
+  end
+end
+
+function love.keypressed(key)
+
+end
