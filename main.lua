@@ -85,6 +85,17 @@ function love.update(dt)
     spawEnemy()
     spawTimer = 0
   end
+
+  for i = #enemies, 1, -1 do
+    local enemy = enemies[i]
+    local angle = math.atan2(player.y - enemy.y, player.x - enemy.x)
+
+    enemy.x = enemy.x + math.cos(angle) * enemy.speed * dt
+    enemy.y = enemy.y + math.sin(angle) * enemy.speed * dt
+
+  end
+
+
 end
 
 function love.draw()
