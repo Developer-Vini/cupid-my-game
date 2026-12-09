@@ -1,6 +1,6 @@
-# My Game
+# War
 
-[![My Game](https://cupid.hackclub.com/api/games/7njfj5j6bf/thumbnail.png?v=36ba483e9d91)](https://cupid.hackclub.com/play/7njfj5j6bf)
+[![War](https://cupid.hackclub.com/api/games/7njfj5j6bf/thumbnail.png?v=36ba483e9d91)](https://cupid.hackclub.com/play/7njfj5j6bf)
 
 It's a game whose objective is simply to kill the squares that follow the player.
 

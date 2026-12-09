@@ -9,6 +9,9 @@ local player = {
 
 local spawTimer = 0
 local enemies = {}
+local bullets = {}
+
+local shootColdown = 0
 
 function love.load()
   love.graphics.setBackgroundColor(0.06, 0.07, 0.10)
@@ -56,6 +59,27 @@ function love.update(dt)
   player.y = math.max(player.size / 2, math.min(600 - player.size /2, player.y))
 
 
+  shootColdown = shootColdown - dt
+
+  if love.mouse.isDown(1) and shootColdown <= 0 then
+    local targetX, targetY = love.mouse.getPosition()
+    local angle = math.atan2(targetY - player.y, targetX - player.x)
+    table.insert(bullets, {x = player.x, y = player.y, velX = math.cos(angle) * 500, velY = math.sin(angle) * 500, size = 8})
+
+    shootColdown = 0.2
+  end
+  for i = #bullets, 1, -1 do
+    local bullet = bullets[i]
+
+    bullet.x = bullet.x + bullet.velX * dt
+    bullet.y = bullet.y + bullet.velY * dt
+
+    if bullet.x < 0 or bullet.x > 800 or bullet.y < 0 or bullet.y > 600 then
+      table.remove(bullets, i)
+    end
+
+  end
+
   spawTimer = spawTimer + dt
   if spawTimer >= 1 then
     spawEnemy()
@@ -67,6 +91,12 @@ function love.draw()
 
   love.graphics.setColor(0.2, 0.6, 2)
   love.graphics.rectangle("fill", player.x - player.size / 2, player.y - player.size / 2, player.size, player.size)
+
+
+  love.graphics.setColor(1, 1, 0.2)
+  for _, bullet in ipairs(bullets) do
+    love.graphics.rectangle("fill", bullet.x - bullet.size / 2, bullet.y - bullet.size / 2, bullet.size, bullet.size)
+  end
 
   love.graphics.setColor(1, 0.2, 0.25)
   for _, e in ipairs(enemies) do
