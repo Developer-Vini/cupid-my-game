@@ -11,6 +11,8 @@ local spawTimer = 0
 local enemies = {}
 local bullets = {}
 
+local score = 0
+
 local shootColdown = 0
 
 function love.load()
@@ -95,7 +97,20 @@ function love.update(dt)
 
   end
 
+  for i = #enemies, 1, -1 do
+    local enemy = enemies[i]
+    for j = #bullets, 1, -1 do
+      local bullet = bullets[j]
+      local distance = math.sqrt((enemy.x - bullet.x)^2 + (enemy.y - bullet.y)^2)
 
+      if distance < (enemy.size + bullet.size) / 2 then
+        table.remove(enemies, i)
+        table.remove(bullets, j)
+        score = score + 1
+        break
+      end
+    end
+  end
 end
 
 function love.draw()
@@ -113,6 +128,9 @@ function love.draw()
   for _, e in ipairs(enemies) do
     love.graphics.rectangle("fill", e.x - e.size / 2, e.y - e.size /2, e.size, e.size)
   end
+
+  love.graphics.setColor(1, 1, 1)
+  love.graphics.print("Score: " .. score)
 end
 
 function love.keypressed(key)
